@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HostelFix — Maintenance System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" id="theme-btn" title="Toggle light/dark mode">🌙</button>
+
+<!-- ====== SIGN IN ====== -->
+<div class="auth-screen" id="screen-signin">
+  <div class="auth-card">
+    <div class="auth-logo">Hostel<span>Fix</span></div>
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-sub">Sign in to your account to continue</div>
+
+    <div class="role-tabs" id="signin-role-tabs">
+      <button class="role-tab active" onclick="selectSigninRole('Student',this)">🎓 Student</button>
+      <button class="role-tab" onclick="selectSigninRole('Staff',this)">🔧 Staff</button>
+      <button class="role-tab" onclick="selectSigninRole('Admin',this)">🛡️ Admin</button>
+    </div>
+
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="signin-email" placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="signin-pass" placeholder="••••••••">
+    </div>
+    <div style="text-align:right;margin-bottom:18px;">
+      <span class="auth-link" style="font-size:13px;" onclick="showForgotModal()">Forgot password?</span>
+    </div>
+
+    <button class="btn-primary" onclick="doSignIn()">Sign In →</button>
+    <div class="auth-divider"><span>new here?</span></div>
+    <div class="auth-switch">Don't have an account? <span class="auth-link" onclick="showScreen('signup')">Create one free</span></div>
+    <div class="auth-footer-links">
+      <span class="auth-link" style="color:var(--muted);" onclick="showPolicy('terms')">Terms of Service</span>
+      <span class="auth-link" style="color:var(--muted);" onclick="showPolicy('privacy')">Privacy Policy</span>
+    </div>
+  </div>
+</div>
+
+<!-- ====== SIGN UP ====== -->
+<div class="auth-screen hidden" id="screen-signup">
+  <div class="auth-card">
+    <div class="auth-logo">Hostel<span>Fix</span></div>
+    <div class="auth-title">Create your account</div>
+    <div class="auth-sub">Join HostelFix to manage hostel maintenance</div>
+
+    <div class="role-tabs" id="signup-role-tabs">
+      <button class="role-tab active" onclick="selectSignupRole('Student',this)">🎓 Student</button>
+      <button class="role-tab" onclick="selectSignupRole('Staff',this)">🔧 Staff</button>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input type="text" id="signup-fname" placeholder="First name"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" id="signup-lname" placeholder="Last name"></div>
+    </div>
+    <div class="form-group"><label>Email Address</label><input type="email" id="signup-email" placeholder="your@email.com"></div>
+    <div class="form-group"><label>Phone Number</label><input type="tel" id="signup-phone" placeholder="+254 700 000 000"></div>
+
+    <div class="form-group" id="signup-room-group">
+      <label>Room Number</label>
+      <select id="signup-room">
+        <option value="">Select your room...</option>
+        <option>101</option><option>102</option><option>103</option>
+        <option>201</option><option>202</option><option>203</option>
+        <option>301</option><option>302</option>
+      </select>
+    </div>
+    <div class="form-group hidden" id="signup-spec-group">
+      <label>Specialization</label>
+      <select id="signup-spec">
+        <option value="">Select specialization...</option>
+        <option>Plumbing</option><option>Electrical</option>
+        <option>HVAC</option><option>Furniture</option><option>General</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group"><label>Password</label><input type="password" id="signup-pass" placeholder="Min. 8 characters"></div>
+      <div class="form-group"><label>Confirm Password</label><input type="password" id="signup-pass2" placeholder="Repeat password"></div>
+    </div>
+
+    <div class="checkbox-group">
+      <input type="checkbox" id="signup-terms">
+      <label for="signup-terms">I agree to the <span class="auth-link" onclick="showPolicy('terms')">Terms of Service</span> and <span class="auth-link" onclick="showPolicy('privacy')">Privacy Policy</span></label>
+    </div>
+
+    <button class="btn-primary" onclick="doSignUp()">Create Account →</button>
+    <div class="auth-switch" style="margin-top:16px;">Already have an account? <span class="auth-link" onclick="showScreen('signin')">Sign in</span></div>
+  </div>
+</div>
+
+<!-- ====== TERMS & PRIVACY ====== -->
+<div class="policy-screen hidden" id="screen-policy">
+  <div class="policy-inner">
+    <button class="policy-back" onclick="closePolicyScreen()">← Back</button>
+    <div class="policy-logo">Hostel<span>Fix</span></div>
+
+    <div class="policy-tabs">
+      <button class="policy-tab active" onclick="switchPolicy('terms',this)">Terms of Service</button>
+      <button class="policy-tab" onclick="switchPolicy('privacy',this)">Privacy Policy</button>
+    </div>
+
+    <div class="policy-content active" id="policy-terms">
+      <h1>Terms of Service</h1>
+      <p class="policy-date">Last updated: May 3, 2026</p>
+
+      <h2>1. Acceptance of Terms</h2>
+      <p>By accessing or using HostelFix, you agree to be bound by these Terms of Service. If you do not agree, please do not use the system. These terms apply to all users — Students, Maintenance Staff, and Administrators.</p>
+
+      <h2>2. Description of Service</h2>
+      <p>HostelFix is a digital hostel maintenance management platform that allows:</p>
+      <ul>
+        <li>Students to submit and track maintenance requests</li>
+        <li>Maintenance Staff to view assigned tasks, update progress, and manage housekeeping checklists</li>
+        <li>Administrators to manage tickets, assign staff, oversee assets, and monitor hostel operations</li>
+      </ul>
+
+      <h2>3. User Accounts & Responsibilities</h2>
+      <p>You are responsible for maintaining the confidentiality of your login credentials. You must provide accurate information during registration. Sharing account credentials is strictly prohibited. Notify the administrator immediately if you suspect unauthorized use of your account.</p>
+
+      <h2>4. Acceptable Use</h2>
+      <p>Users agree to use the system only for its intended purpose. Prohibited activities include:</p>
+      <ul>
+        <li>Submitting false or fraudulent maintenance requests</li>
+        <li>Attempting to access another user's account or data</li>
+        <li>Using the system to harass or harm other users</li>
+        <li>Attempting to compromise the security or integrity of the system</li>
+        <li>Uploading malicious files or code</li>
+      </ul>
+
+      <h2>5. Data Accuracy</h2>
+      <p>Students are responsible for providing accurate descriptions of maintenance issues. Staff are responsible for accurately updating task progress and completion status. Administrators are responsible for correct assignment and management of resources.</p>
+
+      <h2>6. Service Availability</h2>
+      <p>We strive to maintain high availability. However, we do not guarantee uninterrupted access and reserve the right to perform maintenance or updates when necessary. We will provide reasonable notice for planned downtime.</p>
+
+      <h2>7. Intellectual Property</h2>
+      <p>All content, design, and code within HostelFix is the intellectual property of the hostel institution. Users may not reproduce or distribute any part of the system without explicit written permission.</p>
+
+      <h2>8. Termination</h2>
+      <p>The institution reserves the right to suspend or terminate any account that violates these terms, engages in abusive behavior, or poses a security risk to the system or other users.</p>
+
+      <h2>9. Limitation of Liability</h2>
+      <p>The institution shall not be liable for any indirect, incidental, or consequential damages arising from use of HostelFix. Our total liability shall not exceed any fees paid for the service.</p>
+
+      <h2>10. Changes to Terms</h2>
+      <p>We reserve the right to modify these terms at any time. Continued use after changes constitutes acceptance. Users will be notified of significant changes via the system or email.</p>
+
+      <h2>11. Contact</h2>
+      <p>Questions about these Terms? Contact the hostel administration at admin@hostelfix.com or visit the administration office during office hours.</p>
+      <br>
+      <br>
+      <footer class="terms">&copy; Olamzy_Graphic. 2025/2026</footer>
+    </div>
+
+    <div class="policy-content" id="policy-privacy">
+      <h1>Privacy Policy</h1>
+      <p class="policy-date">Last updated: May 3, 2026</p>
+
+      <h2>1. Introduction</h2>
+      <p>HostelFix is committed to protecting your personal information. This policy explains how we collect, use, store, and protect the data you provide when using our hostel maintenance management system.</p>
+
+      <h2>2. Information We Collect</h2>
+      <ul>
+        <li><strong>Account Information:</strong> Name, email address, phone number, and role (Student/Staff/Admin)</li>
+        <li><strong>Room Information:</strong> Room number and wing assignment for students</li>
+        <li><strong>Maintenance Data:</strong> Details of requests including category, description, urgency, and timestamps</li>
+        <li><strong>Activity Logs:</strong> Records of actions taken such as ticket updates and task completions</li>
+        <li><strong>Device Information:</strong> Browser type and device info for security and compatibility</li>
+      </ul>
+
+      <h2>3. How We Use Your Information</h2>
+      <ul>
+        <li>Create and manage your user account</li>
+        <li>Process and route maintenance requests to appropriate staff</li>
+        <li>Enable communication between students, staff, and administrators</li>
+        <li>Generate reports to improve hostel management</li>
+        <li>Ensure system security and prevent unauthorized access</li>
+        <li>Send notifications about your maintenance requests</li>
+      </ul>
+
+      <h2>4. Data Sharing</h2>
+      <p>Your data is only accessible to authorized hostel personnel. We do not sell or share personal information with third parties except when required by law, to protect safety, or with your explicit consent.</p>
+
+      <h2>5. Data Storage & Security</h2>
+      <p>All data is stored securely on institutional servers. We implement encrypted passwords (bcrypt), JWT-based authentication, role-based access control (RBAC), and regular security audits.</p>
+
+      <h2>6. Data Retention</h2>
+      <p>We retain personal information for as long as your account is active. Maintenance records are kept for a minimum of 2 years. Upon account termination, personal data is anonymized or deleted within 90 days.</p>
+
+      <h2>7. Your Rights</h2>
+      <ul>
+        <li>Access the personal information we hold about you</li>
+        <li>Request correction of inaccurate information</li>
+        <li>Request deletion of your account and associated data</li>
+        <li>Object to certain types of data processing</li>
+        <li>Receive a copy of your data in a portable format</li>
+      </ul>
+
+      <h2>8. Cookies & Local Storage</h2>
+      <p>HostelFix uses browser local storage only to remember your theme preference (light/dark mode) and maintain your session securely. We do not use tracking cookies or third-party analytics.</p>
+
+      <h2>9. Children's Privacy</h2>
+      <p>HostelFix is intended for registered hostel residents and staff aged 16 or older. We do not knowingly collect data from individuals under 16 without parental consent.</p>
+
+      <h2>10. Changes to This Policy</h2>
+      <p>We may update this Privacy Policy periodically. We will notify users of significant changes via the system dashboard or email.</p>
+
+      <h2>11. Contact Us</h2>
+      <p>For privacy-related inquiries, please contact: admin@hostelfix.com or visit the hostel administration office.</p>
+      
+      <br><br>
+      <footer class="terms">&copy; Olamzy_Graphic. 2025/2026</footer>
+    </div>
+  </div>
+</div>
+
+<!-- ====== MAIN APP ====== -->
+<div id="app">
+  <nav class="sidebar">
+    <div class="sidebar-logo">Hostel<span>Fix</span></div>
+    <div class="sidebar-role" id="sidebar-role-label">Student Portal</div>
+
+    <div id="student-nav">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard')"><span class="icon">📊</span> Dashboard</div>
+      <div class="nav-item" onclick="showPage('submit')"><span class="icon">➕</span> New Request</div>
+      <div class="nav-item" onclick="showPage('my-tickets')"><span class="icon">🎫</span> My Tickets</div>
+    </div>
+    <div id="staff-nav" style="display:none">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard')"><span class="icon">📊</span> Dashboard</div>
+      <div class="nav-item" onclick="showPage('my-tasks')"><span class="icon">🔧</span> My Tasks</div>
+      <div class="nav-item" onclick="showPage('checklist')"><span class="icon">✅</span> Housekeeping</div>
+    </div>
+    <div id="admin-nav" style="display:none">
+      <div class="nav-section">Management</div>
+      <div class="nav-item active" onclick="showPage('dashboard')"><span class="icon">📊</span> Dashboard</div>
+      <div class="nav-item" onclick="showPage('all-tickets')"><span class="icon">🎫</span> All Tickets</div>
+      <div class="nav-item" onclick="showPage('inventory')"><span class="icon">📦</span> Inventory</div>
+      <div class="nav-item" onclick="showPage('rooms')"><span class="icon">🏠</span> Rooms</div>
+      <div class="nav-item" onclick="showPage('staff-mgmt')"><span class="icon">👥</span> Staff</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="sidebar-avatar">S</div>
+        <div style="min-width:0;flex:1;">
+          <div class="user-name" id="sidebar-name">Loading...</div>
+          <div class="user-email" id="sidebar-email">—</div>
+        </div>
+        <div class="logout-btn" onclick="doLogout()" title="Logout">⏻</div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1 id="dash-greeting">Good morning 👋</h1>
+        <p id="dash-sub">Here's what's happening today.</p>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><div class="card-title">Recent Tickets</div></div><div id="dash-recent-tickets"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">Category Breakdown</div></div><div id="dash-categories"></div></div>
+      </div>
+    </div>
+
+    <!-- SUBMIT REQUEST -->
+    <div class="page" id="page-submit">
+      <div class="page-header"><h1>Submit Maintenance Request</h1><p>Report an issue in your room or common area</p></div>
+      <div class="card" style="max-width:580px;">
+        <div class="form-group"><label>Issue Category</label>
+          <select id="req-category"><option value="">Select category...</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Furniture</option><option>Cleaning</option><option>Internet/IT</option><option>Other</option></select>
+        </div>
+        <div class="form-group"><label>Room Number</label>
+          <select id="req-room"><option value="">Select room...</option><option>101</option><option>102</option><option>103</option><option>201</option><option>202</option><option>203</option><option>301</option><option>302</option><option>Common Area - Ground Floor</option><option>Common Area - Cafeteria</option></select>
+        </div>
+        <div class="form-group"><label>Urgency</label>
+          <select id="req-urgency"><option value="Low">Low — Can wait</option><option value="Medium" selected>Medium — Needs attention soon</option><option value="Urgent">Urgent — Emergency</option></select>
+        </div>
+        <div class="form-group"><label>Description</label><textarea id="req-desc" placeholder="Describe the issue in detail..."></textarea></div>
+        <button class="btn-primary" onclick="submitRequest()">Submit Request →</button>
+      </div>
+    </div>
+
+    <!-- MY TICKETS -->
+    <div class="page" id="page-my-tickets">
+      <div class="page-header"><h1>My Tickets</h1><p>Track the status of your maintenance requests</p></div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>Ticket #</th><th>Category</th><th>Room</th><th>Urgency</th><th>Status</th><th>Date Raised</th></tr></thead>
+        <tbody id="my-tickets-body"></tbody>
+      </table></div></div>
+    </div>
+
+    <!-- STAFF TASKS -->
+    <div class="page" id="page-my-tasks">
+      <div class="page-header"><h1>My Assigned Tasks</h1><p>View and update your maintenance assignments</p></div>
+      <div id="staff-tasks-list"></div>
+    </div>
+
+    <!-- HOUSEKEEPING -->
+    <div class="page" id="page-checklist">
+      <div class="page-header"><h1>Housekeeping Checklist</h1><p>Mark cleaning tasks as complete</p></div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><div class="card-title">🛏️ Room Cleaning</div><span id="room-check-pct" class="badge badge-progress">0%</span></div><div id="room-checklist"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">🚿 Bathrooms</div><span id="bath-check-pct" class="badge badge-progress">0%</span></div><div id="bath-checklist"></div></div>
+      </div>
+    </div>
+
+    <!-- ALL TICKETS (ADMIN) -->
+    <div class="page" id="page-all-tickets">
+      <div class="page-header"><h1>All Maintenance Tickets</h1><p>Manage and assign all student requests</p></div>
+      <div class="card">
+        <div class="card-header">
+          <div class="search-bar"><span>🔍</span><input type="text" placeholder="Search tickets..." oninput="filterTickets(this.value)"></div>
+          <select id="filter-status" onchange="filterTickets()" style="padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;">
+            <option value="">All Status</option><option>Pending</option><option>In Progress</option><option>Resolved</option>
+          </select>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Ticket</th><th>Student</th><th>Category</th><th>Room</th><th>Urgency</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="all-tickets-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div class="page" id="page-inventory">
+      <div class="page-header"><h1>Asset & Inventory</h1><p>Track hostel assets and supplies</p></div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Asset Registry</div><button class="btn-secondary" onclick="openAddAsset()">+ Add Asset</button></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Asset ID</th><th>Name</th><th>Category</th><th>Room</th><th>Last Maintenance</th><th>Status</th></tr></thead>
+          <tbody id="inventory-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ROOMS -->
+    <div class="page" id="page-rooms">
+      <div class="page-header"><h1>Room Management</h1><p>Overview of all hostel rooms</p></div>
+      <div class="stats-grid" id="room-stats"></div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>Room No.</th><th>Wing</th><th>Capacity</th><th>Occupancy</th><th>Status</th><th>Open Tickets</th></tr></thead>
+        <tbody id="rooms-body"></tbody>
+      </table></div></div>
+    </div>
+
+    <!-- STAFF MGMT -->
+    <div class="page" id="page-staff-mgmt">
+      <div class="page-header"><h1>Staff Management</h1><p>Manage maintenance workers and wardens</p></div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Role</th><th>Specialization</th><th>Tasks Assigned</th><th>Tasks Completed</th><th>Status</th></tr></thead>
+        <tbody id="staff-body"></tbody>
+      </table></div></div>
+    </div>
+  </main>
+</div>
+
+<!-- ASSIGN MODAL -->
+<div class="modal-bg" id="assign-modal">
+  <div class="modal">
+    <h2>Assign Ticket</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:20px;" id="assign-ticket-info">Ticket details</p>
+    <div class="form-group"><label>Assign To</label>
+      <select id="assign-staff-select">
+        <option value="Ali Hassan">Ali Hassan (Plumber)</option>
+        <option value="David Okonkwo">David Okonkwo (Electrician)</option>
+        <option value="Priya Rajan">Priya Rajan (HVAC)</option>
+        <option value="John Mwenda">John Mwenda (General)</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Scheduled Date</label><input type="date" id="assign-date"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:12px 28px;" onclick="confirmAssign()">Assign →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ASSET MODAL -->
+<div class="modal-bg" id="asset-modal">
+  <div class="modal">
+    <h2>Add New Asset</h2>
+    <div class="form-group"><label>Asset Name</label><input type="text" id="new-asset-name" placeholder="e.g., Water Heater"></div>
+    <div class="form-group"><label>Category</label>
+      <select id="new-asset-cat"><option>Electrical</option><option>Plumbing</option><option>Furniture</option><option>HVAC</option><option>Other</option></select>
+    </div>
+    <div class="form-group"><label>Room</label>
+      <select id="new-asset-room"><option>101</option><option>102</option><option>103</option><option>201</option><option>202</option><option>203</option><option>Common Area</option></select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeAssetModal()">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:12px 28px;" onclick="confirmAddAsset()">Add Asset →</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div class="modal-bg" id="forgot-modal">
+  <div class="modal">
+    <h2>Reset Password</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">Enter your email and we'll send you a reset link.</p>
+    <div class="form-group"><label>Email Address</label><input type="email" id="forgot-email" placeholder="your@email.com"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeForgotModal()">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:12px 28px;" onclick="confirmForgot()">Send Reset Link →</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="index.js"></script>
+</body>
+</html>
